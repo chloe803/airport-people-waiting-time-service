@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+
+# Streamlit
+.streamlit/
+
+# 이미지
+*.png
+*.jpg
+
+# 대용량 실험 파일
+*.npz
+*.zip
+
+# 실험 결과 폴더
+xgb_final_output/
+
+# =========================
+# 핵심 설정
+# =========================
+
+# 기본적으로 csv 무시
+*.csv
+
+# 하지만 data 폴더는 예외
+!data/
+!data/*.csv
