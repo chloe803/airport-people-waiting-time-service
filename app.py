@@ -107,6 +107,7 @@ fig1 = go.Figure()
 for area in selected_areas:
     d = df[df["area"] == area].sort_values("minute")
 
+    # 실제
     fig1.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["num_people"],
@@ -114,19 +115,19 @@ for area in selected_areas:
         name=f"{area} 실제"
     ))
 
+    # 예측
     fig1.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["pred_people"],
         mode="lines",
-        name=f"{area} XGBoost 예측",
+        name=f"{area} 예측",
         line=dict(dash="dot"),
-        customdata=d[["time_str", "num_people", "people_error", "people_error_rate"]],
+        customdata=d[["time_str", "num_people", "people_error_rate"]],
         hovertemplate=
         "시간: %{customdata[0]}<br>"
-        "실제 인원: %{customdata[1]:.0f}<br>"
-        "예측 인원: %{y:.2f}<br>"
-        "오차: %{customdata[2]:.2f}<br>"
-        "오차율: %{customdata[3]:.2%}<extra></extra>"
+        "실제: %{customdata[1]:.0f}<br>"
+        "예측: %{y:.2f}<br>"
+        "오차율: %{customdata[2]:.2%}<extra></extra>"
     ))
 
 fig1.update_layout(
@@ -144,6 +145,7 @@ fig2 = go.Figure()
 for area in selected_areas:
     d = df[df["area"] == area].sort_values("minute")
 
+    # 실제
     fig2.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["target_wait"],
@@ -151,19 +153,19 @@ for area in selected_areas:
         name=f"{area} 실제"
     ))
 
+    # 예측
     fig2.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["pred_wait"],
         mode="lines",
-        name=f"{area} XGBoost 예측",
+        name=f"{area} 예측",
         line=dict(dash="dot"),
-        customdata=d[["time_str", "target_wait", "wait_error", "wait_error_rate"]],
+        customdata=d[["time_str", "target_wait", "wait_error_rate"]],
         hovertemplate=
         "시간: %{customdata[0]}<br>"
-        "실제 대기: %{customdata[1]:.2f}분<br>"
-        "예측 대기: %{y:.2f}분<br>"
-        "오차: %{customdata[2]:.2f}분<br>"
-        "오차율: %{customdata[3]:.2%}<extra></extra>"
+        "실제: %{customdata[1]:.2f}분<br>"
+        "예측: %{y:.2f}분<br>"
+        "오차율: %{customdata[2]:.2%}<extra></extra>"
     ))
 
 fig2.update_layout(
