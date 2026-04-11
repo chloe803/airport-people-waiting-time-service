@@ -107,12 +107,13 @@ fig1 = go.Figure()
 for area in selected_areas:
     d = df[df["area"] == area].sort_values("minute")
 
-    # 실제
+    # 실제 (hover 제거 핵심)
     fig1.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["num_people"],
         mode="lines",
-        name=f"{area} 실제"
+        name=f"{area} 실제",
+        hoverinfo="skip"
     ))
 
     # 예측
@@ -145,12 +146,13 @@ fig2 = go.Figure()
 for area in selected_areas:
     d = df[df["area"] == area].sort_values("minute")
 
-    # 실제
+    # 실제 (hover 제거 핵심)
     fig2.add_trace(go.Scatter(
         x=d["time_str"],
         y=d["target_wait"],
         mode="lines",
-        name=f"{area} 실제"
+        name=f"{area} 실제",
+        hoverinfo="skip"
     ))
 
     # 예측
