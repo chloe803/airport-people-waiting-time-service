@@ -36,20 +36,6 @@ def load_data(date):
 
 
 # =========================
-# 혼잡도 함수
-# =========================
-def get_level(wait):
-    if wait < 5:
-        return "🟢 여유"
-    elif wait < 15:
-        return "🟡 보통"
-    elif wait < 30:
-        return "🟠 혼잡"
-    else:
-        return "🔴 매우 혼잡"
-
-
-# =========================
 # UI 시작
 # =========================
 st.title("🛫 공항 대기시간 안내 서비스")
@@ -80,9 +66,8 @@ if len(selected_areas) > 5:
 df_sel = df[df["area"].isin(selected_areas)]
 
 # =========================
-# KPI (수정됨)
+# KPI
 # =========================
-
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric("📊 최대 이용객 수", f"{df_sel['num_people'].max():.0f}")
@@ -92,9 +77,8 @@ c3.metric("📈 평균 이용객 수", f"{df_sel['num_people'].mean():.2f}")
 c4.metric("📈 평균 대기시간", f"{df_sel['target_wait'].mean():.2f}분")
 
 # =========================
-# XGBoost 성능 KPI (추가)
+# XGBoost 성능 KPI
 # =========================
-
 people_mae = abs(df_sel["num_people"] - df_sel["pred_people"]).mean()
 wait_mae = abs(df_sel["target_wait"] - df_sel["pred_wait"]).mean()
 
@@ -107,16 +91,22 @@ wait_mape = (abs(df_sel["target_wait"] - df_sel["pred_wait"]) / df_sel["target_w
 st.markdown("### 🤖 XGBoost 모델 성능")
 
 m1, m2, m3 = st.columns(3)
-
 m1.metric("📉 이용객 수 MAE", f"{people_mae:.2f}")
 m2.metric("📉 이용객 수 RMSE", f"{people_rmse:.2f}")
 m3.metric("📉 이용객 수 MAPE", f"{people_mape:.2f}%")
 
 m4, m5, m6 = st.columns(3)
-
 m4.metric("📉 대기시간 MAE", f"{wait_mae:.2f}분")
 m5.metric("📉 대기시간 RMSE", f"{wait_rmse:.2f}분")
 m6.metric("📉 대기시간 MAPE", f"{wait_mape:.2f}%")
+
+# 👉 설명 추가 (핵심)
+st.caption("""
+📌 지표 설명  
+- MAE: 평균 절대 오차 → 실제값과 예측값 차이 평균  
+- RMSE: 큰 오차에 민감 → 모델 안정성 판단  
+- MAPE: 실제 대비 오차율(%) → 직관적인 성능 지표  
+""")
 
 # =========================
 # 그래프 1: 사람수
@@ -143,7 +133,9 @@ for area in selected_areas:
 
 fig1.update_layout(
     title="📊 이용객 수 (Actual vs XGBoost)",
-    hovermode="x unified"
+    hovermode="x unified",
+    xaxis_title="시간",
+    yaxis_title="이용객 수"
 )
 
 st.plotly_chart(fig1, use_container_width=True)
@@ -173,7 +165,9 @@ for area in selected_areas:
 
 fig2.update_layout(
     title="⏱ 대기시간 (Actual vs XGBoost)",
-    hovermode="x unified"
+    hovermode="x unified",
+    xaxis_title="시간",
+    yaxis_title="대기시간(분)"
 )
 
 st.plotly_chart(fig2, use_container_width=True)
