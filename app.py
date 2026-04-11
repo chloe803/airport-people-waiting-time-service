@@ -29,6 +29,9 @@ def load_data(date):
     return df
 
 
+# =========================
+# UI
+# =========================
 st.title("🛫 공항 대기시간 안내 서비스")
 st.markdown("### XGBoost 기반 이용객 수 및 대기시간 예측")
 
@@ -56,7 +59,9 @@ if len(selected_areas) > 5:
 
 df_sel = df[df["area"].isin(selected_areas)]
 
+# =========================
 # KPI
+# =========================
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric("📊 최대 이용객 수", f"{df_sel['num_people'].max():.0f}")
@@ -64,7 +69,9 @@ c2.metric("🔥 최대 대기시간", f"{df_sel['target_wait'].max():.2f}분")
 c3.metric("📈 평균 이용객 수", f"{df_sel['num_people'].mean():.2f}")
 c4.metric("📈 평균 대기시간", f"{df_sel['target_wait'].mean():.2f}분")
 
+# =========================
 # 모델 성능
+# =========================
 people_mae = abs(df_sel["num_people"] - df_sel["pred_people"]).mean()
 wait_mae = abs(df_sel["target_wait"] - df_sel["pred_wait"]).mean()
 
@@ -77,24 +84,24 @@ wait_mape = (abs(df_sel["target_wait"] - df_sel["pred_wait"]) / df_sel["target_w
 st.markdown("### 🤖 XGBoost 모델 성능")
 
 m1, m2, m3 = st.columns(3)
-m1.metric("MAE", f"{people_mae:.2f}")
-m2.metric("RMSE", f"{people_rmse:.2f}")
-m3.metric("MAPE", f"{people_mape:.2f}%")
+m1.metric("📉 이용객 수 MAE", f"{people_mae:.2f}")
+m2.metric("📉 이용객 수 RMSE", f"{people_rmse:.2f}")
+m3.metric("📉 이용객 수 MAPE", f"{people_mape:.2f}%")
 
 m4, m5, m6 = st.columns(3)
-m4.metric("MAE (대기시간)", f"{wait_mae:.2f}분")
-m5.metric("RMSE (대기시간)", f"{wait_rmse:.2f}분")
-m6.metric("MAPE (대기시간)", f"{wait_mape:.2f}%")
+m4.metric("📉 대기시간 MAE", f"{wait_mae:.2f}분")
+m5.metric("📉 대기시간 RMSE", f"{wait_rmse:.2f}분")
+m6.metric("📉 대기시간 MAPE", f"{wait_mape:.2f}%")
 
 st.caption("""
-MAE: 평균 절대 오차  
-RMSE: 큰 오차에 민감  
-MAPE: 상대 오차율 (%)
+📌 MAE: 평균 절대 오차  
+📌 RMSE: 큰 오차에 민감  
+📌 MAPE: 상대 오차율 (%)
 """)
 
-# -------------------------
-# 그래프 1 (오차 포함 복구)
-# -------------------------
+# =========================
+# 그래프 1 (사람수)
+# =========================
 fig1 = go.Figure()
 
 for area in selected_areas:
@@ -111,21 +118,27 @@ for area in selected_areas:
         x=d["time_str"],
         y=d["pred_people"],
         mode="lines",
-        name=f"{area} 예측",
+        name=f"{area} XGBoost 예측",
         line=dict(dash="dot"),
-        customdata=d[["num_people", "people_error", "people_error_rate"]],
+        customdata=d[["time_str", "num_people", "people_error", "people_error_rate"]],
         hovertemplate=
-        "실제: %{customdata[0]:.0f}<br>"
-        "예측: %{y:.2f}<br>"
-        "오차: %{customdata[1]:.2f}<br>"
-        "오차율: %{customdata[2]:.2%}<extra></extra>"
+        "시간: %{customdata[0]}<br>"
+        "실제 인원: %{customdata[1]:.0f}<br>"
+        "예측 인원: %{y:.2f}<br>"
+        "오차: %{customdata[2]:.2f}<br>"
+        "오차율: %{customdata[3]:.2%}<extra></extra>"
     ))
+
+fig1.update_layout(
+    title="📊 이용객 수 (Actual vs XGBoost)",
+    hovermode="x unified"
+)
 
 st.plotly_chart(fig1, use_container_width=True)
 
-# -------------------------
-# 그래프 2 (오차 포함 복구)
-# -------------------------
+# =========================
+# 그래프 2 (대기시간)
+# =========================
 fig2 = go.Figure()
 
 for area in selected_areas:
@@ -142,14 +155,20 @@ for area in selected_areas:
         x=d["time_str"],
         y=d["pred_wait"],
         mode="lines",
-        name=f"{area} 예측",
+        name=f"{area} XGBoost 예측",
         line=dict(dash="dot"),
-        customdata=d[["target_wait", "wait_error", "wait_error_rate"]],
+        customdata=d[["time_str", "target_wait", "wait_error", "wait_error_rate"]],
         hovertemplate=
-        "실제: %{customdata[0]:.2f}분<br>"
-        "예측: %{y:.2f}분<br>"
-        "오차: %{customdata[1]:.2f}분<br>"
-        "오차율: %{customdata[2]:.2%}<extra></extra>"
+        "시간: %{customdata[0]}<br>"
+        "실제 대기: %{customdata[1]:.2f}분<br>"
+        "예측 대기: %{y:.2f}분<br>"
+        "오차: %{customdata[2]:.2f}분<br>"
+        "오차율: %{customdata[3]:.2%}<extra></extra>"
     ))
+
+fig2.update_layout(
+    title="⏱ 대기시간 (Actual vs XGBoost)",
+    hovermode="x unified"
+)
 
 st.plotly_chart(fig2, use_container_width=True)
